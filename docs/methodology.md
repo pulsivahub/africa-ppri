@@ -143,4 +143,4 @@ The selection of mechanisms for inclusion follows the framework developed in Msh
 
 ## Citing this methodology
 
-> Mshelia, S. (2026). *Africa PPRI Methodology* (Version 1.0). PulsivaHub / African Centre for Cities, University of Cape Town. https://github.com/pulsivahub/africa-ppri/blob/main/docs/methodology.md
+> Mshelia, S. (2026). *Africa PPRI Methodology* (Version 1.0). PulsivaHub. https://github.com/pulsivahub/africa-ppri/blob/main/docs/methodology.md
