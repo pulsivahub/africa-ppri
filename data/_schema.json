@@ -1,0 +1,233 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://africa-ppri.org/schema/v1",
+  "title": "African Public Participation Rights Index — Country Record",
+  "description": "Schema for documenting public participation rights, enabling legislation, and access mechanisms in African countries. Maintained by PulsivaHub / African Centre for Cities, UCT.",
+  "version": "1.0.0",
+  "last_updated": "2026-05-16",
+
+  "field_definitions": {
+
+    "country": {
+      "type": "string",
+      "description": "Full official country name in English",
+      "required": true,
+      "example": "South Africa"
+    },
+
+    "country_code": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 two-letter country code",
+      "required": true,
+      "example": "ZA"
+    },
+
+    "last_updated": {
+      "type": "string",
+      "description": "ISO 8601 date (YYYY-MM-DD) when this record was last reviewed and verified",
+      "required": true,
+      "example": "2026-05-16"
+    },
+
+    "data_quality": {
+      "type": "string",
+      "description": "Quality rating for this record",
+      "required": true,
+      "allowed_values": {
+        "verified": "All legislation confirmed against primary sources. Mechanism details cross-checked against government publications.",
+        "partial": "Core constitutional mandate verified. Some enabling legislation or mechanism details not yet confirmed against primary sources.",
+        "draft": "Initial entry based on secondary sources. Needs primary source verification before use."
+      }
+    },
+
+    "constitution": {
+      "type": "object",
+      "description": "Constitutional provisions that mandate or protect public participation rights",
+      "required": true,
+      "fields": {
+        "year": {
+          "type": "integer",
+          "description": "Year the current constitution came into force",
+          "required": true
+        },
+        "url": {
+          "type": "string",
+          "description": "URL to constitution text — prefer Constitute Project or AfricanLII",
+          "required": true
+        },
+        "participation_mandate": {
+          "type": "string",
+          "description": "Strength of constitutional participation mandate",
+          "required": true,
+          "allowed_values": {
+            "explicit": "Constitution explicitly and directly mandates public participation as a right or government obligation",
+            "implied": "Participation rights derive from general democratic values or freedom of expression provisions but are not explicitly stated",
+            "absent": "No identifiable constitutional mandate for public participation"
+          }
+        },
+        "key_sections": {
+          "type": "array",
+          "description": "Array of constitutional sections relevant to participation",
+          "required": true,
+          "item_fields": {
+            "section": "Section or article number as a string (e.g. '59(1)', 'Article 12')",
+            "title": "Official title of the section if it has one",
+            "summary": "Plain language summary of what the section requires",
+            "applies_to": "Level of government this applies to: national_legislature | provincial_legislature | local_government | all",
+            "justiciable": "Boolean — can citizens go to court to enforce this right?"
+          }
+        }
+      }
+    },
+
+    "enabling_legislation": {
+      "type": "array",
+      "description": "Acts of Parliament or subordinate legislation that operationalise participation rights",
+      "required": true,
+      "note": "List only legislation that creates specific participation obligations — not general bills of rights. Constitutional provisions go in the constitution field above.",
+      "item_fields": {
+        "name": "Full official name of the Act",
+        "short_name": "Commonly used abbreviated name",
+        "number": "Act number and year (e.g. '32 of 2000')",
+        "url": "URL to the Act text — prefer AfricanLII or official government source",
+        "key_sections": "Array of section numbers relevant to participation (strings)",
+        "summary": "Plain language summary of what participation obligations this Act creates",
+        "status": "in_force | amended | partially_repealed | repealed — defaults to in_force if omitted"
+      }
+    },
+
+    "participation_mechanisms": {
+      "type": "array",
+      "description": "Specific formal mechanisms through which citizens can participate in decisions. These are the actionable entries — what a citizen can actually do.",
+      "required": true,
+      "note": "Each mechanism should be distinct. If two mechanisms share the same legal basis but operate at different levels (e.g. national vs local), create separate entries.",
+      "item_fields": {
+        "id": {
+          "description": "Unique identifier: {country_code}-{mechanism-slug} in lowercase kebab-case",
+          "example": "za-ward-committee",
+          "required": true
+        },
+        "name": {
+          "description": "Plain language name of the mechanism",
+          "required": true
+        },
+        "type": {
+          "description": "Category of participation mechanism",
+          "required": true,
+          "allowed_values": [
+            "advisory_body",
+            "planning_consultation",
+            "budget_consultation",
+            "legislative_comment",
+            "environmental_assessment",
+            "planning_application",
+            "petition",
+            "information_access",
+            "complaint",
+            "public_hearing",
+            "referendum",
+            "community_meeting"
+          ]
+        },
+        "level": {
+          "description": "Level of government at which this mechanism operates",
+          "required": true,
+          "allowed_values": ["national", "provincial", "local", "project_specific", "all"]
+        },
+        "legal_basis": {
+          "description": "Specific Act, section number, and year. If constitutional, cite the section.",
+          "required": true,
+          "example": "Municipal Systems Act 32 of 2000, s17"
+        },
+        "mandatory": {
+          "description": "Boolean — is the government required by law to provide this mechanism, or is it optional/at government discretion?",
+          "required": true
+        },
+        "frequency": {
+          "description": "How often this mechanism is available",
+          "allowed_values": ["annual", "monthly_recommended", "quarterly", "per_project", "per_application", "per_bylaw", "on_demand", "varies"]
+        },
+        "topics": {
+          "description": "Array of subject matter areas this mechanism covers",
+          "required": true
+        },
+        "notice_period_days": {
+          "description": "Minimum notice in days that government must give citizens before the process closes or a decision is made. Null if no statutory minimum.",
+          "type": "integer_or_null"
+        },
+        "access_route": {
+          "description": "Plain language description of how a citizen accesses this mechanism — what they do, where they go, what they submit",
+          "required": true
+        },
+        "find_url": {
+          "description": "URL where citizens can find more information or locate their specific mechanism instance (e.g. ward committee contacts)",
+          "required": false
+        },
+        "citizen_rights": {
+          "description": "Array of specific rights the citizen holds within this mechanism (submit comments, attend hearings, receive written response, appeal, etc.)",
+          "required": true
+        },
+        "enforceability": {
+          "description": "Optional — if there is a specific legal or court precedent establishing that this mechanism must actually work (not just exist), note it here",
+          "required": false
+        },
+        "languages": {
+          "description": "Optional — language requirements for the process if specified in law",
+          "required": false
+        }
+      }
+    },
+
+    "oversight_bodies": {
+      "type": "array",
+      "description": "Institutions citizens can approach if their participation rights are violated or ignored",
+      "required": true,
+      "item_fields": {
+        "name": "Full name of the institution",
+        "short_name": "Commonly used acronym or short name",
+        "url": "Official website",
+        "role": "What this body does in relation to participation rights",
+        "free_to_use": "Boolean — is the service free to citizens? Defaults to true if omitted."
+      }
+    },
+
+    "research_cases": {
+      "type": "array",
+      "description": "Court cases and civic innovation cases that illustrate how these participation rights work in practice. This is what distinguishes PPRI from a legal index — it connects doctrine to lived reality.",
+      "required": false,
+      "item_fields": {
+        "name": "Case name or project name",
+        "type": "court_case | civic_innovation_case | policy_change | other",
+        "year": "Year of judgment or event",
+        "court": "Court name (for court cases)",
+        "citation": "Legal citation (for court cases)",
+        "significance": "Plain language explanation of why this case matters for participation rights",
+        "url": "Link to judgment or documentation",
+        "mechanism_ids": "Array of mechanism IDs from this record that the case relates to"
+      }
+    },
+
+    "notes": {
+      "type": "string",
+      "description": "Any important context, caveats, or country-specific features that don't fit the structured fields",
+      "required": false
+    }
+  },
+
+  "validation_rules": [
+    "country_code must be a valid ISO 3166-1 alpha-2 code",
+    "At least one enabling_legislation entry must be present",
+    "At least two participation_mechanisms entries must be present",
+    "At least one oversight_bodies entry must be present",
+    "Every mechanism id must be unique within the record",
+    "Every mechanism id must begin with the country_code in lowercase",
+    "data_quality must be one of: verified | partial | draft",
+    "constitution.participation_mandate must be one of: explicit | implied | absent",
+    "If participation_mandate is explicit, at least one key_section must have justiciable: true"
+  ],
+
+  "citing_this_dataset": {
+    "format": "Mshelia, S. (2026). African Public Participation Rights Index [Dataset]. PulsivaHub / African Centre for Cities, University of Cape Town. https://github.com/pulsivahub/africa-ppri",
+    "licence": "CC BY 4.0 — freely reusable with attribution"
+  }
+}

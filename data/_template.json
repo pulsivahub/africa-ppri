@@ -1,0 +1,94 @@
+{
+  "_instructions": "Copy this file, rename it to {country-name-lowercase-hyphenated}.json (e.g. kenya.json), and fill in all required fields. Remove all _instructions and _hint fields before submitting. See data/_schema.json for full field definitions and allowed values. See docs/methodology.md for guidance on verification standards.",
+
+  "country": "",
+  "country_code": "",
+  "last_updated": "",
+  "data_quality": "draft",
+
+  "_data_quality_hint": "Start with 'draft'. Upgrade to 'partial' when constitutional mandate is verified against primary source. Upgrade to 'verified' when all legislation is confirmed against AfricanLII or official government text and mechanism details are cross-checked.",
+
+  "constitution": {
+    "year": null,
+    "url": "",
+    "_url_hint": "Prefer Constitute Project (constituteproject.org) or AfricanLII. Do not use Wikipedia.",
+    "participation_mandate": "",
+    "_participation_mandate_hint": "explicit | implied | absent",
+    "key_sections": [
+      {
+        "section": "",
+        "_section_hint": "Use the section or article number exactly as it appears in the constitution text (e.g. '59(1)' or 'Article 12')",
+        "title": "",
+        "summary": "",
+        "_summary_hint": "Write in plain language what this section requires. Do not copy the legal text verbatim.",
+        "applies_to": "",
+        "_applies_to_hint": "national_legislature | provincial_legislature | local_government | all",
+        "justiciable": null,
+        "_justiciable_hint": "true if courts can enforce this right. Set to true if you are not sure — it can be corrected on review."
+      }
+    ]
+  },
+
+  "enabling_legislation": [
+    {
+      "name": "",
+      "short_name": "",
+      "number": "",
+      "_number_hint": "Format: 'N of YYYY' e.g. '32 of 2000'. Use the official Act number.",
+      "url": "",
+      "_url_hint": "Link directly to the Act text. Prefer AfricanLII (africanlii.org) or the parliament or government website of the country.",
+      "key_sections": [],
+      "_key_sections_hint": "Array of section numbers as strings: ['16', '17', '29']. Only include sections that create participation obligations.",
+      "summary": "",
+      "status": "in_force",
+      "_status_hint": "in_force | amended | partially_repealed | repealed"
+    }
+  ],
+
+  "participation_mechanisms": [
+    {
+      "id": "",
+      "_id_hint": "Format: {country_code_lowercase}-{mechanism-slug}. Example: ke-public-hearing. Must be unique within this file.",
+      "name": "",
+      "type": "",
+      "_type_hint": "advisory_body | planning_consultation | budget_consultation | legislative_comment | environmental_assessment | planning_application | petition | information_access | complaint | public_hearing | referendum | community_meeting",
+      "level": "",
+      "_level_hint": "national | provincial | local | project_specific | all",
+      "legal_basis": "",
+      "_legal_basis_hint": "Format: 'Act Name, Act Number, section N'. Example: 'Municipal Systems Act 32 of 2000, s17'",
+      "mandatory": null,
+      "_mandatory_hint": "true if the law requires government to provide this mechanism. false if it is discretionary.",
+      "frequency": "",
+      "_frequency_hint": "annual | monthly_recommended | quarterly | per_project | per_application | per_bylaw | on_demand | varies",
+      "topics": [],
+      "_topics_hint": "Array of strings. What can citizens use this mechanism to participate in?",
+      "notice_period_days": null,
+      "_notice_period_hint": "Integer or null. Minimum statutory notice in days. Null if no specific statutory minimum exists.",
+      "access_route": "",
+      "_access_route_hint": "Plain language: what does a citizen actually do to access this mechanism? Be specific.",
+      "find_url": "",
+      "_find_url_hint": "Optional. A URL where citizens can find more information or locate their local mechanism.",
+      "citizen_rights": [],
+      "_citizen_rights_hint": "Array of strings. What specific rights does the citizen have within this mechanism?"
+    }
+  ],
+
+  "oversight_bodies": [
+    {
+      "name": "",
+      "short_name": "",
+      "url": "",
+      "role": "",
+      "_role_hint": "What does this body do specifically in relation to participation rights? Can citizens complain to it?",
+      "free_to_use": true
+    }
+  ],
+
+  "research_cases": [],
+  "_research_cases_hint": "Optional but encouraged. Add court cases or documented civic innovation cases that show these participation rights in action. See south-africa.json for examples of both types.",
+
+  "notes": "",
+  "_notes_hint": "Any important context about this country's participation framework that does not fit the structured fields. Political instability, constitutional crisis, significant implementation gap, or unique features worth flagging.",
+
+  "sources": []
+}
