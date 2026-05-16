@@ -164,11 +164,11 @@ https://raw.githubusercontent.com/pulsivahub/africa-ppri/main/data/_schema.json
 
 ### How to cite
 
-> Mshelia, S. (2026). *African Public Participation Rights Index* [Dataset]. PulsivaHub / African Centre for Cities, University of Cape Town. https://github.com/pulsivahub/africa-ppri
+> Mshelia, S. (2026). *African Public Participation Rights Index* [Dataset]. PulsivaHub. https://github.com/pulsivahub/africa-ppri
 
 For a specific country record, add the country and last_updated date:
 
-> Mshelia, S. (2026). *African Public Participation Rights Index: South Africa* [Dataset, verified 2026-05-16]. PulsivaHub / African Centre for Cities, University of Cape Town. https://github.com/pulsivahub/africa-ppri
+> Mshelia, S. (2026). *African Public Participation Rights Index: South Africa* [Dataset, verified 2026-05-16]. PulsivaHub. https://github.com/pulsivahub/africa-ppri
 
 ---
 
@@ -188,7 +188,7 @@ See [docs/methodology.md](docs/methodology.md) for verification standards and ho
 
 ## Related projects
 
-This dataset is designed to work alongside:
+This dataset is designed to work alongside existing works such as:
 
 - [Constitute Project](https://constituteproject.org) — constitutional text for 200+ countries
 - [AfricanLII](https://africanlii.org) — African case law and legislation
@@ -199,4 +199,4 @@ This dataset is designed to work alongside:
 
 ## Institutional acknowledgement
 
-This dataset is produced from research conducted at the [African Centre for Cities](https://africancentreforcities.net), University of Cape Town, including doctoral research on housing occupations as sites of democratic innovation (Mshelia, ongoing) and the PAR-CITY project on Community Action Networks.
+This dataset is produced from ongoing research on the PulsivaHub project.
