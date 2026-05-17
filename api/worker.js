@@ -3,53 +3,48 @@
  * African Public Participation Rights Index
  * Maintained by PulsivaHub (pulsivahub.org)
  *
- * Deploy to Cloudflare Workers. The data files must be bundled with
- * the worker or fetched from the GitHub repository raw URLs.
+ * NOTE — EMBEDDED DATA MODE:
+ * Data is embedded directly in this worker while the GitHub repository
+ * is private. When the repo goes public, replace DATA_STORE with a
+ * fetch() call to the GitHub raw URL and remove the inline data.
+ *
+ * To update data: paste the new JSON into the DATA_STORE object below.
  *
  * API endpoints:
  *   GET /                          → API info and available countries
- *   GET /v1                        → Same as /
- *   GET /v1/countries              → List of available country codes and names
- *   GET /v1/ppri/:code             → Full record for a country (e.g. /v1/ppri/za)
+ *   GET /v1/countries              → List available country codes and names
+ *   GET /v1/ppri/:code             → Full record (e.g. /v1/ppri/za)
  *   GET /v1/ppri/:code/mechanisms  → Participation mechanisms only
  *   GET /v1/ppri/:code/legislation → Enabling legislation only
  *   GET /v1/ppri/:code/oversight   → Oversight bodies only
- *
- * All responses are JSON with CORS headers set to allow any origin.
- * This is intentional — the data is public and reuse is encouraged.
  */
 
-// ── DATA ─────────────────────────────────────────────────────────────────────
-// In production, fetch from GitHub raw URLs or bundle with wrangler.
-// For development, data is embedded below.
-// When adding a country, add its code and raw GitHub URL to COUNTRY_URLS.
-
-const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/pulsivahub/africa-ppri/main/data";
-
-const COUNTRY_REGISTRY = {
-  "za": { name: "South Africa", file: "south-africa.json" },
-  // Add new countries here as they are added to the dataset:
-  // "ke": { name: "Kenya", file: "kenya.json" },
-  // "ng": { name: "Nigeria", file: "nigeria.json" },
-  // "gh": { name: "Ghana", file: "ghana.json" },
+// ── EMBEDDED DATA ─────────────────────────────────────────────────────────────
+// When GitHub repo is made public, replace this with a fetch() to raw GitHub URL.
+// Each key is the ISO 3166-1 alpha-2 country code in lowercase.
+const DATA_STORE = {
+  "za": {"country":"South Africa","country_code":"ZA","last_updated":"2026-05-17","data_quality":"verified","_notes_on_quality":"All constitutional section references verified against the Constitution of the Republic of South Africa, 1996 (as amended). All enabling legislation verified against SAFLII consolidated text. Mechanism details cross-checked against COGTA public participation framework documentation and SALGA Effective Public Participation guide (2013).","constitution":{"year":1996,"url":"https://www.constituteproject.org/constitution/South_Africa_2012","saflii_url":"https://www.saflii.org/za/legis/consol_act/cotrsoa1996435/","participation_mandate":"explicit","summary":"South Africa's 1996 Constitution is one of the most explicitly participatory constitutions on the African continent. Participation rights are directly mandated at national, provincial, and local level and are justiciable — courts have ordered government to conduct meaningful consultation where it was absent.","key_sections":[{"section":"1","title":"Founding provisions","summary":"Establishes accountability, responsiveness and openness as founding constitutional values — the basis from which participation rights derive","applies_to":"all","justiciable":true},{"section":"59(1)","title":"Public access to and involvement in National Assembly","summary":"The National Assembly must facilitate public involvement in its legislative and other processes and those of its committees; must conduct its business in an open manner and hold sittings in public","applies_to":"national_legislature","justiciable":true},{"section":"72(1)","title":"Public involvement — National Council of Provinces","summary":"The National Council of Provinces must facilitate public involvement in its legislative and other processes","applies_to":"national_legislature","justiciable":true},{"section":"118(1)","title":"Public access to and involvement in provincial legislatures","summary":"Every provincial legislature must facilitate public involvement in its legislative and other processes and those of its committees; must hold its sittings in public","applies_to":"provincial_legislature","justiciable":true},{"section":"152(1)(e)","title":"Objects of local government","summary":"A primary object of local government is to encourage involvement of communities and community organisations in local government matters — this is a founding obligation, not merely aspirational","applies_to":"local_government","justiciable":true},{"section":"153(a)","title":"Developmental duties of municipalities","summary":"Municipalities must structure and manage their administration, budgeting and planning processes to give priority to the basic needs of the community and to involve communities in these processes","applies_to":"local_government","justiciable":true},{"section":"160(4)(b)","title":"By-law publication requirement","summary":"No by-law may be passed by a municipal council unless it has been published for public comment and at least three months have elapsed since publication — hard procedural requirement, not discretionary","applies_to":"local_government","justiciable":true},{"section":"195(1)(e)","title":"Basic values and principles governing public administration","summary":"Public administration must facilitate a culture of public service and accountability and must be transparent by providing the public with timely, accessible and accurate information","applies_to":"all","justiciable":true},{"section":"32","title":"Access to information","summary":"Everyone has the right of access to any information held by the state, and information held by another person that is required for the exercise or protection of any right","applies_to":"all","justiciable":true},{"section":"33","title":"Just administrative action","summary":"Everyone has the right to administrative action that is lawful, reasonable and procedurally fair; and to written reasons for administrative action that affects their rights adversely","applies_to":"all","justiciable":true}]},"enabling_legislation":[{"name":"Local Government: Municipal Systems Act","short_name":"Municipal Systems Act","number":"32 of 2000","url":"https://www.saflii.org/za/legis/consol_act/lgmsa2000384.pdf","key_sections":["16","17","29","42"],"summary":"The primary statute operationalising community participation in local government. Chapter 4 (sections 16-17) requires municipalities to develop mechanisms to give communities opportunity to participate in municipal affairs. Section 17 specifies that these mechanisms must include: procedures for receiving and processing petitions; procedures for notifying the public of matters being considered and allowing public comment; and procedures for public meetings and hearings. Section 29 requires participatory processes during IDP preparation.","status":"in_force"},{"name":"Local Government: Municipal Structures Act","short_name":"Municipal Structures Act","number":"117 of 1998","url":"https://lawlibrary.org.za/akn/za/act/1998/117/eng@2022-11-01","key_sections":["73","74","75","76","77","78","79"],"summary":"Establishes ward committees as the formal advisory structure for community participation at local level. Sections 73-79 set out the composition, election, functions and dissolution of ward committees. Section 37(k), inserted by the Local Government: Municipal Structures Amendment Act 3 of 2021, requires the speaker of a municipal council to ensure the effectiveness and functionality of ward committees and public participation processes.","status":"in_force","amendment_note":"Section 37(k) inserted by Act 3 of 2021 with effect from 1 November 2021, strengthening the speaker's accountability for participation structures"},{"name":"Local Government: Municipal Finance Management Act","short_name":"MFMA","number":"56 of 2003","url":"https://www.saflii.org/za/legis/consol_act/lgmfma2003462/","key_sections":["23"],"summary":"Section 23 requires municipalities to make their draft annual budgets publicly available and to provide residents, ratepayers, and other interested persons with an opportunity to comment before the budget is tabled. This creates a mandatory annual budget consultation cycle.","status":"in_force"},{"name":"National Environmental Management Act","short_name":"NEMA","number":"107 of 1998","url":"https://www.saflii.org/za/legis/consol_act/nema1998163/","key_sections":["24"],"summary":"Section 24 requires that listed and specified activities undergo environmental assessment before approval. Environmental Impact Assessment Regulations 2014 (GN R982) require a public participation process as a mandatory component of every EIA — including newspaper notification, notice board placement, and a minimum 30-day comment period.","status":"in_force","subsidiary_legislation":"Environmental Impact Assessment Regulations, 2014 (GN R982 of 4 December 2014)"},{"name":"Spatial Planning and Land Use Management Act","short_name":"SPLUMA","number":"16 of 2013","url":"https://www.saflii.org/za/legis/num_act/spluma2013430/","key_sections":["12","42","45"],"summary":"Governs spatial planning and land use management. Section 12 requires municipalities to prepare Spatial Development Frameworks through public participation. Section 42 requires land development applications to be advertised and open to objection. Section 45 requires municipalities to give effect to objections received. Implemented through municipal planning by-laws which specify local procedural requirements.","status":"in_force"},{"name":"Promotion of Access to Information Act","short_name":"PAIA","number":"2 of 2000","url":"https://www.saflii.org/za/legis/num_act/poaia2000399/","key_sections":["11","18","25","53"],"summary":"Gives effect to the constitutional right of access to any information held by the state (and certain private bodies) that is required for the exercise of a right. Foundational to informed participation — citizens cannot meaningfully participate without access to the information on which decisions are based. Section 53 provides the prescribed request form.","status":"in_force"},{"name":"Promotion of Administrative Justice Act","short_name":"PAJA","number":"3 of 2000","url":"https://www.saflii.org/za/legis/num_act/poaja2000356/","key_sections":["3","4","5"],"summary":"Gives effect to the constitutional right to just administrative action. Section 3 requires procedurally fair administrative action — including the right to adequate notice and a reasonable opportunity to make representations. Section 5 gives citizens the right to written reasons for decisions that adversely affect them. Allows citizens to challenge decisions that ignored their participation submissions.","status":"in_force"},{"name":"Prevention of Illegal Eviction from and Unlawful Occupation of Land Act","short_name":"PIE Act","number":"19 of 1998","url":"https://www.saflii.org/za/legis/num_act/poiefauoola1998615/","key_sections":["4","6"],"summary":"Section 4 requires that before a court may grant an eviction order, the occupiers must receive notice of the proceedings and have an opportunity to attend and make representations. The Constitutional Court extended this in Olivia Road (2008) to require a duty of 'meaningful engagement' between municipalities and occupiers before approaching a court — a judicially created participation right in the housing context.","status":"in_force","note":"The duty of meaningful engagement is judge-made law derived from this Act and the Constitution, extended beyond the Act's literal text by the Constitutional Court"},{"name":"Water Services Act","short_name":"Water Services Act","number":"108 of 1997","url":"https://www.saflii.org/za/legis/consol_act/wsa1997166/","key_sections":["13"],"summary":"Section 13 requires municipalities as water services authorities to prepare water services development plans through a public consultation process. Plans must address how the municipality will achieve progressive realisation of the right of access to water.","status":"in_force"}],"participation_mechanisms":[{"id":"za-ward-committee","name":"Ward Committee","type":"advisory_body","level":"local","legal_basis":"Municipal Structures Act 117 of 1998, ss 73-79; strengthened by Act 3 of 2021 s37(k)","mandatory":true,"frequency":"monthly_recommended","topics":["any matter affecting the ward","local service delivery","infrastructure needs","municipal budget priorities","IDP inputs","by-law compliance","safety and security"],"notice_period_days":null,"access_route":"Attend ward committee meetings — meetings are open to all ward residents. Contact your ward councillor to find meeting dates and location. Ward committees must be established in all municipalities with ward participatory systems.","find_url":"https://www.cogta.gov.za","citizen_rights":["attend meetings as a resident of the ward","make representations to the committee","raise complaints and concerns","receive information on municipal decisions affecting the ward","have committee recommendations considered by council"],"enforceability":"Speaker of municipal council is legally required to ensure ward committees function — s37(k) Municipal Structures Act. Failure is grounds for complaint to COGTA or the Public Protector.","languages":"Must be conducted in accessible language for the ward community; official languages of the municipality apply"},{"id":"za-idp-consultation","name":"Integrated Development Plan Consultation","type":"planning_consultation","level":"local","legal_basis":"Municipal Systems Act 32 of 2000, s29","mandatory":true,"frequency":"annual","cycle":"Five-year IDP with mandatory annual review and community input","topics":["local development priorities","infrastructure planning","service delivery planning","budget allocation priorities","land use and spatial planning","community needs assessment"],"notice_period_days":21,"documentation_required":"Written representations must be accepted; municipalities must document all submissions received","access_route":"When municipalities begin their IDP review process (typically September-March), they must advertise public meetings. Submit written comments, attend public meetings, or participate through ward committees. Advertisements appear in local newspapers and on municipal notice boards.","citizen_rights":["submit written representations","attend public meetings","access the draft IDP document","have submissions formally recorded","receive feedback on how submissions were considered"]},{"id":"za-budget-hearing","name":"Municipal Budget Public Hearing","type":"budget_consultation","level":"local","legal_basis":"MFMA 56 of 2003, s23","mandatory":true,"frequency":"annual","cycle":"Draft budget must be tabled by 31 March; public comment period precedes adoption","topics":["annual municipal budget","tariffs and service charges","capital expenditure priorities","revenue allocation"],"notice_period_days":30,"access_route":"When the municipality tables its draft budget (March-April), it must make the draft publicly available and advertise opportunities for comment. Submit written comments to the municipality or attend public hearings.","citizen_rights":["access the full draft budget document","submit written representations","attend public hearings","receive acknowledgement of submission"]},{"id":"za-eia-participation","name":"Environmental Impact Assessment — Public Participation","type":"environmental_assessment","level":"project_specific","legal_basis":"NEMA 107 of 1998, s24; EIA Regulations GN R982 of 2014","mandatory":true,"frequency":"per_project","topics":["development projects affecting the environment","listed and specified activities under NEMA","mining operations","industrial development","infrastructure projects","land development in sensitive areas"],"notice_period_days":30,"access_route":"When a development application is lodged, the Environmental Assessment Practitioner (EAP) must notify landowners and interested parties by registered letter, publish newspaper notices, and erect notices on site. Register as an Interested and Affected Party (I&AP) with the EAP to receive all documents. Submit written comments within the comment period.","find_url":"https://www.dffe.gov.za/projectsandprogrammes/eia","citizen_rights":["register as an Interested and Affected Party","receive the Basic Assessment Report or Scoping Report","submit written comments","attend public meetings if held","receive written responses to comments","appeal the decision to the Minister or MEC"],"key_body":"Department of Forestry, Fisheries and the Environment (DFFE) or delegated provincial authority"},{"id":"za-spluma-objection","name":"Land Use Development Application — Objection or Representation","type":"planning_application","level":"local","legal_basis":"SPLUMA 16 of 2013, ss 42-45; municipal planning by-laws","mandatory":true,"frequency":"per_application","topics":["rezoning applications","subdivision of land","consolidation of erven","development permits","removal of restrictions","consent uses"],"notice_period_days":30,"access_route":"When a land use application is made to a municipality, the applicant or municipality must publish notice in a local newspaper and on the property. Submit written objections or representations to the municipality's land use management unit within the notice period. The municipality must consider all objections before deciding.","citizen_rights":["submit written objections or representations","attend a hearing if an objection has been lodged","receive written reasons for the decision","appeal the decision to the municipal appeal authority","take the appeal authority's decision on judicial review"],"note":"Specific procedures vary by municipality — always check the relevant municipal planning by-law for local notice period requirements, which may exceed the SPLUMA minimum"},{"id":"za-bylaw-comment","name":"By-Law Public Comment","type":"legislative_comment","level":"local","legal_basis":"Constitution s160(4)(b); Municipal Systems Act 32 of 2000, s12","mandatory":true,"frequency":"per_bylaw","topics":["any proposed municipal by-law"],"notice_period_days":90,"access_route":"Proposed by-laws must be published in local newspapers and on the municipal website before adoption. The council cannot pass a by-law until at least three months have elapsed from publication. Submit written comments to the municipality during this period.","citizen_rights":["receive three months' notice before by-law adoption","access the full draft by-law text","submit written representations","have representations considered before adoption"]},{"id":"za-parliament-petition","name":"Petition to Parliament","type":"petition","level":"national","legal_basis":"Constitution s56(d); National Assembly Rules","mandatory":false,"frequency":"on_demand","topics":["any matter of public concern requiring legislative or executive attention"],"notice_period_days":null,"access_route":"Submit a signed petition to the National Assembly. The petition must be in writing, state the relief sought, and be signed by the petitioner(s). Parliament's Petitions Office accepts petitions from individuals, communities, and organisations. After receipt, the petition is referred to the relevant committee.","find_url":"https://www.parliament.gov.za/petitions","citizen_rights":["submit a petition on any matter of public concern","receive acknowledgement of receipt","have the petition referred to the relevant committee","receive a written response"]},{"id":"za-municipal-petition","name":"Petition to Municipal Council","type":"petition","level":"local","legal_basis":"Municipal Systems Act 32 of 2000, s17(1)(a)","mandatory":false,"frequency":"on_demand","topics":["any matter affecting the ward or municipality"],"notice_period_days":null,"access_route":"Submit a signed petition to the municipal council through the ward councillor or the speaker's office. The municipality must have a procedure for receiving and processing petitions — this is a legal requirement under section 17.","citizen_rights":["submit a petition at any time","receive acknowledgement","receive a response within a reasonable time","have the matter placed before council if the petition requests it"]},{"id":"za-paia-request","name":"Access to Information Request (PAIA)","type":"information_access","level":"all","legal_basis":"PAIA 2 of 2000, ss 11, 18, 25","mandatory":false,"frequency":"on_demand","topics":["any record held by a public body","certain records held by private bodies required for exercising a right"],"response_days":30,"access_route":"Complete Form A (for public bodies) or Form B (for private bodies). Submit to the Information Officer of the relevant institution. The institution must respond within 30 days. If access is refused, internal appeal and then court review are available. Forms available from SAHRC.","find_url":"https://www.sahrc.org.za/index.php/sa-rights/right-to-access-to-information/resources","citizen_rights":["request any record held by a public body","request records from private bodies required to exercise a constitutional right","receive a decision within 30 days","internal appeal within 60 days if refused","judicial review of appeal decision","complain to the Information Regulator"],"key_body":"Information Regulator of South Africa — https://www.justice.gov.za/inforeg/"},{"id":"za-paja-representation","name":"Right to Make Representations Before Administrative Decision (PAJA)","type":"public_hearing","level":"all","legal_basis":"PAJA 3 of 2000, ss 3-5; Constitution s33","mandatory":true,"frequency":"per_decision","topics":["any administrative decision that materially and adversely affects a person's rights or legitimate expectations"],"notice_period_days":null,"access_route":"When a government body proposes to take a decision that will adversely affect you, you are entitled to adequate notice and a reasonable opportunity to make representations before the decision is made. If a decision has already been taken adversely affecting you, request written reasons within 90 days under section 5. If the decision was procedurally unfair, it can be challenged in court.","citizen_rights":["adequate notice of proposed adverse administrative action","reasonable opportunity to make representations","written reasons for decisions on request within 90 days","judicial review of procedurally unfair decisions"]},{"id":"za-meaningful-engagement","name":"Meaningful Engagement (Housing and Eviction Context)","type":"community_meeting","level":"local","legal_basis":"PIE Act 19 of 1998, s4; Constitutional Court: Occupiers of 51 Olivia Road v City of Johannesburg 2008 (3) SA 208 (CC)","mandatory":true,"frequency":"per_project","topics":["proposed evictions","relocation of informal settlements","housing development affecting existing occupiers","demolition of occupied structures"],"notice_period_days":null,"access_route":"If a municipality or landowner intends to evict or relocate occupiers, they are constitutionally required to engage meaningfully with the affected community before approaching a court. This engagement must be genuine — not a once-off meeting but an ongoing process that allows the community to make meaningful input and negotiate alternatives. If this engagement has not occurred, courts may refuse to grant an eviction order or suspend proceedings to allow engagement.","citizen_rights":["receive notice of any intended eviction proceedings","meaningful engagement with the municipality or landowner before proceedings","opportunity to propose alternatives","representation by legal counsel in court proceedings","30 days' notice of a court hearing under PIE Act s4"],"enforceability":"Constitutional Court in Olivia Road held that the City's failure to meaningfully engage before applying for eviction orders was unconstitutional. Courts can and do refuse eviction orders where meaningful engagement has not occurred.","note":"This mechanism is unique globally — it is a court-created participation right in the housing context that sits outside the formal legislative participation framework. Its existence reflects the Constitutional Court's interpretation of the Constitution's participation mandate in the specific context of housing insecurity."},{"id":"za-parliament-committee-hearing","name":"Parliamentary Committee Public Hearing","type":"public_hearing","level":"national","legal_basis":"Constitution ss 59(1), 72(1); Rules of the National Assembly; Rules of the NCOP","mandatory":true,"frequency":"per_bill","topics":["any bill before Parliament","any matter under committee consideration","annual reports of government departments","budget votes"],"notice_period_days":14,"access_route":"When Parliament considers legislation, committees must invite public submissions. Monitor parliament.gov.za or subscribe to committee alerts. Submit written representations to the committee secretary. Oral presentations may be invited for selected submissions.","find_url":"https://www.parliament.gov.za/committee-meetings","citizen_rights":["submit written representations on any bill","opportunity to present orally if selected","receive acknowledgement of submission","have submission tabled before the committee"]}],"oversight_bodies":[{"name":"Department of Cooperative Governance and Traditional Affairs","short_name":"COGTA","url":"https://www.cogta.gov.za","role":"Responsible for local government oversight including monitoring that municipalities establish and maintain participation structures such as ward committees. Can intervene in dysfunctional municipalities.","free_to_use":true},{"name":"Public Protector","url":"https://www.publicprotector.org","role":"Investigates improper conduct, maladministration, and prejudice resulting from government action or inaction — including failure to conduct required public participation processes. Recommendations are binding. Free to use.","free_to_use":true},{"name":"South African Human Rights Commission","short_name":"SAHRC","url":"https://www.sahrc.org.za","role":"Monitors and assesses the observance of human rights including participation rights. Handles complaints about PAIA violations. Provides PAIA request forms and guidance.","free_to_use":true},{"name":"Information Regulator of South Africa","url":"https://www.justice.gov.za/inforeg/","role":"Enforces PAIA (access to information) and POPIA (data protection). Handles complaints where PAIA requests are improperly refused. Can issue enforcement notices and impose fines.","free_to_use":true},{"name":"South African Local Government Association","short_name":"SALGA","url":"https://www.salga.org.za","role":"Represents municipalities and produces guidance on public participation best practice. Publishes the Effective Public Participation framework used by municipalities. Not a complaints body but a useful resource for understanding participation standards.","free_to_use":true}],"research_cases":[{"name":"Occupiers of 51 Olivia Road and Others v City of Johannesburg and Others","type":"court_case","year":2008,"court":"Constitutional Court of South Africa","citation":"2008 (3) SA 208 (CC); [2008] ZACC 1","url":"https://www.saflii.org/za/cases/ZACC/2008/1.html","significance":"Landmark ruling establishing the constitutional duty of meaningful engagement. The Court ordered the City and the occupiers to engage meaningfully with each other before eviction proceedings could continue. Created a participation right in the housing context that goes beyond the text of any statute.","mechanism_ids":["za-meaningful-engagement"]},{"name":"Reclaim the City — Tafelberg Campaign","type":"civic_innovation_case","year_range":"2017-2022","significance":"Community organisation used formal public participation processes — including submissions to the Western Cape Government, appeals under planning legislation, and public hearings — to contest the sale of the Tafelberg school site in Sea Point for private development. Demonstrated strategic use of SPLUMA and IDP participation mechanisms to advance housing rights claims. Case shows how existing participation mechanisms can be mobilised as tools of insurgent democratic practice.","mechanism_ids":["za-spluma-objection","za-idp-consultation","za-municipal-petition"],"documentation_url":"https://reclaimthecity.org.za"},{"name":"Community Action Networks — Cape Town COVID-19 response and beyond","type":"civic_innovation_case","year_range":"2020-present","significance":"Community-led networks emerged during COVID-19 and evolved into sustained participatory structures engaging with ward committees, IDP processes, and municipality. Illustrate how informal civic structures interface with formal participation mechanisms created by the Municipal Systems Act.","mechanism_ids":["za-ward-committee","za-idp-consultation"],"documentation_url":"https://communityactionnetworks.org"}],"notes":"South Africa's public participation framework is distinctive for three reasons. First, participation rights are explicitly justiciable at all levels — courts have enforced them. Second, the framework extends into housing and eviction law through the Olivia Road meaningful engagement doctrine, creating a judicially-created participation right with no equivalent in other African countries. Third, the ward committee system — although inconsistently functional in practice — creates a standing formal structure for community participation in every municipality, as distinct from consultation processes that are project or decision-specific. The gap between the legal framework and actual practice remains significant: ward committees are frequently dysfunctional, IDP consultations often tokenistic, and PAIA requests are routinely ignored or improperly refused. The formal rights exist; their exercise requires civic capacity and often legal support.","sources":["Constitution of the Republic of South Africa, 1996","Local Government: Municipal Systems Act 32 of 2000","Local Government: Municipal Structures Act 117 of 1998, as amended by Act 3 of 2021","Local Government: Municipal Finance Management Act 56 of 2003","National Environmental Management Act 107 of 1998 and EIA Regulations 2014","Spatial Planning and Land Use Management Act 16 of 2013","Promotion of Access to Information Act 2 of 2000","Promotion of Administrative Justice Act 3 of 2000","Prevention of Illegal Eviction from and Unlawful Occupation of Land Act 19 of 1998","SALGA Effective Public Participation (2013)","COGTA Public Participation Policy Framework","DFFE EIA Public Participation Guidelines","Occupiers of 51 Olivia Road v City of Johannesburg 2008 (3) SA 208 (CC)"]}
 };
 
-// ── CORS HEADERS ─────────────────────────────────────────────────────────────
-// Open CORS — this is a public civic dataset. Developers should be able to
-// query it from any origin without barriers.
+// Country registry — add new countries here as data is added to DATA_STORE
+const COUNTRY_REGISTRY = {
+  "za": { name: "South Africa" },
+};
+
+// ── CORS HEADERS ──────────────────────────────────────────────────────────────
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin":  "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-// ── JSON RESPONSE HELPER ─────────────────────────────────────────────────────
+// ── HELPERS ───────────────────────────────────────────────────────────────────
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
     status,
     headers: {
       "Content-Type":  "application/json",
-      "Cache-Control": "public, max-age=3600", // cache 1 hour — data changes infrequently
+      "Cache-Control": "public, max-age=3600",
       ...CORS_HEADERS,
     },
   });
@@ -59,107 +54,81 @@ function errorResponse(message, status = 404) {
   return jsonResponse({ error: message, status }, status);
 }
 
-// ── FETCH COUNTRY DATA ────────────────────────────────────────────────────────
-// Fetches the JSON file from GitHub on each request.
-// Cloudflare's edge caching means this is fast in practice.
-// In production you could use KV storage for even faster access.
-async function fetchCountryData(countryCode) {
-  const entry = COUNTRY_REGISTRY[countryCode.toLowerCase()];
-  if (!entry) return null;
-
-  const url = `${GITHUB_RAW_BASE}/${entry.file}`;
-  const res = await fetch(url, {
-    headers: { "Accept": "application/json" },
-    cf: { cacheTtl: 3600, cacheEverything: true }, // Cloudflare edge cache
-  });
-
-  if (!res.ok) return null;
-  return await res.json();
+function getCountryData(code) {
+  return DATA_STORE[code.toLowerCase()] || null;
 }
 
-// ── ROUTE HANDLER ─────────────────────────────────────────────────────────────
+// ── ROUTER ────────────────────────────────────────────────────────────────────
 async function handleRequest(request) {
   const url  = new URL(request.url);
-  const path = url.pathname.replace(/\/+$/, "") || "/"; // strip trailing slashes
+  const path = url.pathname.replace(/\/+$/, "") || "/";
 
-  // OPTIONS — CORS preflight
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
-
-  // Only GET is supported
   if (request.method !== "GET") {
-    return errorResponse("Method not allowed. Only GET requests are supported.", 405);
+    return errorResponse("Only GET requests are supported.", 405);
   }
 
-  // ── ROOT and /v1 — API info ─────────────────────────────────────────────
+  // Root — API info
   if (path === "/" || path === "/v1") {
     return jsonResponse({
       name:        "Africa PPRI API",
       version:     "1.0.0",
       description: "African Public Participation Rights Index — structured data on public participation rights, enabling legislation, and civic access mechanisms across Africa",
-      maintainer:  "PulsivaHub",
+      maintainer:  "PulsivaHub (pulsivahub.org)",
       licence:     "CC BY 4.0",
       cite_as:     "Mshelia, S. (2026). African Public Participation Rights Index [Dataset]. PulsivaHub. https://github.com/pulsivahub/africa-ppri",
       endpoints: {
         list_countries:  "/v1/countries",
-        country_record:  "/v1/ppri/{country_code}",
-        mechanisms_only: "/v1/ppri/{country_code}/mechanisms",
-        legislation:     "/v1/ppri/{country_code}/legislation",
-        oversight:       "/v1/ppri/{country_code}/oversight",
+        country_record:  "/v1/ppri/{code}",
+        mechanisms_only: "/v1/ppri/{code}/mechanisms",
+        legislation:     "/v1/ppri/{code}/legislation",
+        oversight:       "/v1/ppri/{code}/oversight",
       },
       available_countries: Object.keys(COUNTRY_REGISTRY).length,
-      schema:  `${GITHUB_RAW_BASE}/_schema.json`,
-      github:  "https://github.com/pulsivahub/africa-ppri",
     });
   }
 
-  // ── /v1/countries — list all available countries ────────────────────────
+  // /v1/countries
   if (path === "/v1/countries") {
-    const countries = Object.entries(COUNTRY_REGISTRY).map(([code, info]) => ({
-      code,
-      name: info.name,
-      url: `/v1/ppri/${code}`,
-    }));
     return jsonResponse({
-      count:     countries.length,
-      countries,
+      count: Object.keys(COUNTRY_REGISTRY).length,
+      countries: Object.entries(COUNTRY_REGISTRY).map(([code, info]) => ({
+        code,
+        name: info.name,
+        url:  `/v1/ppri/${code}`,
+      })),
     });
   }
 
-  // ── /v1/ppri/:code — full record ────────────────────────────────────────
+  // /v1/ppri/:code — full record
   const fullMatch = path.match(/^\/v1\/ppri\/([a-z]{2})$/i);
   if (fullMatch) {
     const code = fullMatch[1].toLowerCase();
-    const data = await fetchCountryData(code);
-    if (!data) {
-      return errorResponse(
-        `No record found for country code '${code.toUpperCase()}'. See /v1/countries for available countries.`
-      );
-    }
+    const data = getCountryData(code);
+    if (!data) return errorResponse(`No record found for '${code.toUpperCase()}'. See /v1/countries for available countries.`);
     return jsonResponse(data);
   }
 
-  // ── /v1/ppri/:code/mechanisms ────────────────────────────────────────────
-  const mechanismsMatch = path.match(/^\/v1\/ppri\/([a-z]{2})\/mechanisms$/i);
-  if (mechanismsMatch) {
-    const code = mechanismsMatch[1].toLowerCase();
-    const data = await fetchCountryData(code);
-    if (!data) return errorResponse(`No record found for '${code.toUpperCase()}'.`);
+  // /v1/ppri/:code/mechanisms
+  const mechMatch = path.match(/^\/v1\/ppri\/([a-z]{2})\/mechanisms$/i);
+  if (mechMatch) {
+    const data = getCountryData(mechMatch[1]);
+    if (!data) return errorResponse(`No record found for '${mechMatch[1].toUpperCase()}'.`);
     return jsonResponse({
-      country:    data.country,
+      country:      data.country,
       country_code: data.country_code,
-      count:      data.participation_mechanisms?.length || 0,
-      mechanisms: data.participation_mechanisms || [],
+      count:        data.participation_mechanisms?.length || 0,
+      mechanisms:   data.participation_mechanisms || [],
     });
   }
 
-  // ── /v1/ppri/:code/legislation ───────────────────────────────────────────
-  const legislationMatch = path.match(/^\/v1\/ppri\/([a-z]{2})\/legislation$/i);
-  if (legislationMatch) {
-    const code = legislationMatch[1].toLowerCase();
-    const data = await fetchCountryData(code);
-    if (!data) return errorResponse(`No record found for '${code.toUpperCase()}'.`);
+  // /v1/ppri/:code/legislation
+  const legMatch = path.match(/^\/v1\/ppri\/([a-z]{2})\/legislation$/i);
+  if (legMatch) {
+    const data = getCountryData(legMatch[1]);
+    if (!data) return errorResponse(`No record found for '${legMatch[1].toUpperCase()}'.`);
     return jsonResponse({
       country:              data.country,
       country_code:         data.country_code,
@@ -168,12 +137,11 @@ async function handleRequest(request) {
     });
   }
 
-  // ── /v1/ppri/:code/oversight ─────────────────────────────────────────────
+  // /v1/ppri/:code/oversight
   const oversightMatch = path.match(/^\/v1\/ppri\/([a-z]{2})\/oversight$/i);
   if (oversightMatch) {
-    const code = oversightMatch[1].toLowerCase();
-    const data = await fetchCountryData(code);
-    if (!data) return errorResponse(`No record found for '${code.toUpperCase()}'.`);
+    const data = getCountryData(oversightMatch[1]);
+    if (!data) return errorResponse(`No record found for '${oversightMatch[1].toUpperCase()}'.`);
     return jsonResponse({
       country:          data.country,
       country_code:     data.country_code,
@@ -181,10 +149,7 @@ async function handleRequest(request) {
     });
   }
 
-  // ── 404 ──────────────────────────────────────────────────────────────────
-  return errorResponse(
-    `Endpoint not found: ${path}. See / for available endpoints.`
-  );
+  return errorResponse(`Endpoint not found: ${path}. See / for available endpoints.`);
 }
 
 // ── ENTRY POINT ───────────────────────────────────────────────────────────────
@@ -194,7 +159,7 @@ export default {
       return await handleRequest(request);
     } catch (err) {
       console.error("PPRI Worker error:", err);
-      return errorResponse("Internal server error. Please try again.", 500);
+      return errorResponse("Internal server error.", 500);
     }
   },
 };
