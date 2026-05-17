@@ -137,7 +137,7 @@ Data quality can also be **downgraded** — if a verified Act is amended or repe
 
 This dataset was developed from research on public participation rights in the context of housing and urban governance in Africa, grounded in theories of participatory and insurgent democracy. The `research_cases` field reflects a specific theoretical commitment: that formal participation rights only make sense when understood alongside the civic practices through which they are exercised, contested, and transformed.
 
-The selection of mechanisms for inclusion follows the framework developed in Mshelia (ongoing) on housing occupations as sites of democratic innovation — mechanisms are documented where they represent formal channels through which citizens can exercise democratic agency from below, not merely formal processes designed to legitimate pre-made decisions.
+The selection of mechanisms for inclusion is guided by a framework in which mechanisms are documented where they represent formal channels through which citizens can exercise democratic agency from below, not merely formal processes designed to legitimate pre-made decisions.
 
 ---
 

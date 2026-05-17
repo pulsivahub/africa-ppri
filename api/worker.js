@@ -1,7 +1,7 @@
 /**
  * Africa PPRI API — Cloudflare Worker
  * African Public Participation Rights Index
- * Maintained by PulsivaHub / African Centre for Cities, UCT
+ * Maintained by PulsivaHub (pulsivahub.org)
  *
  * Deploy to Cloudflare Workers. The data files must be bundled with
  * the worker or fetched from the GitHub repository raw URLs.
@@ -98,9 +98,9 @@ async function handleRequest(request) {
       name:        "Africa PPRI API",
       version:     "1.0.0",
       description: "African Public Participation Rights Index — structured data on public participation rights, enabling legislation, and civic access mechanisms across Africa",
-      maintainer:  "PulsivaHub / African Centre for Cities, University of Cape Town",
+      maintainer:  "PulsivaHub",
       licence:     "CC BY 4.0",
-      cite_as:     "Mshelia, S. (2026). African Public Participation Rights Index. PulsivaHub / African Centre for Cities, UCT. https://github.com/pulsivahub/africa-ppri",
+      cite_as:     "Mshelia, S. (2026). African Public Participation Rights Index [Dataset]. PulsivaHub. https://github.com/pulsivahub/africa-ppri",
       endpoints: {
         list_countries:  "/v1/countries",
         country_record:  "/v1/ppri/{country_code}",

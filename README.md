@@ -2,7 +2,7 @@
 
 **Structured open data on public participation rights, enabling legislation, and civic access mechanisms across Africa.**
 
-Maintained by [PulsivaHub](https://pulsivahub.org) / [African Centre for Cities](https://africancentreforcities.net), University of Cape Town.
+Maintained by [PulsivaHub](https://pulsivahub.org).
 
 ---
 
@@ -188,15 +188,10 @@ See [docs/methodology.md](docs/methodology.md) for verification standards and ho
 
 ## Related projects
 
-This dataset is designed to work alongside existing works such as:
+This dataset is designed to work alongside:
 
 - [Constitute Project](https://constituteproject.org) — constitutional text for 200+ countries
 - [AfricanLII](https://africanlii.org) — African case law and legislation
 - [Participedia](https://participedia.net) — participatory governance cases globally
 - [PulsivaHub](https://pulsivahub.org) — African civic AI companion that uses this data
 
----
-
-## Institutional acknowledgement
-
-This dataset is produced from ongoing research on the PulsivaHub project.

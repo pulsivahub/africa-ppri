@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://africa-ppri.org/schema/v1",
   "title": "African Public Participation Rights Index — Country Record",
-  "description": "Schema for documenting public participation rights, enabling legislation, and access mechanisms in African countries. Maintained by PulsivaHub / African Centre for Cities, UCT.",
+  "description": "Schema for documenting public participation rights, enabling legislation, and access mechanisms in African countries. Maintained by PulsivaHub.",
   "version": "1.0.0",
   "last_updated": "2026-05-16",
 
@@ -227,7 +227,7 @@
   ],
 
   "citing_this_dataset": {
-    "format": "Mshelia, S. (2026). African Public Participation Rights Index [Dataset]. PulsivaHub / African Centre for Cities, University of Cape Town. https://github.com/pulsivahub/africa-ppri",
+    "format": "Mshelia, S. (2026). African Public Participation Rights Index [Dataset]. PulsivaHub. https://github.com/pulsivahub/africa-ppri",
     "licence": "CC BY 4.0 — freely reusable with attribution"
   }
 }
