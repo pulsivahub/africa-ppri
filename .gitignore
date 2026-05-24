@@ -1,1 +1,29 @@
+# Node
+node_modules/
+.npm/
+
+# Wrangler
+.wrangler/
+.dev.vars
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Build artifacts
+*.log
+dist/
+
+# Source workbooks (maintained separately, not versioned here)
+*.xlsx
+*.xls
+
+# Backup files
+*_backup.js
+*_template.js

@@ -1,22 +1,22 @@
 # Africa PPRI — African Public Participation Rights Index
 
-**Structured open data on public participation rights, enabling legislation, and civic access mechanisms across Africa.**
+**Structured open data on constitutional rights enforcement mechanisms and public participation rights across Africa.**
 
-Maintained by [PulsivaHub](https://pulsivahub.org).
+Maintained by [PulsivaHub](https://pulsivahub.org) · Live API: [africa-ppri.pulsivahub.workers.dev](https://africa-ppri.pulsivahub.workers.dev)
 
 ---
 
 ## What this is
 
-Most African constitutions guarantee the right to participate in governance. Most countries have legislation that creates specific mechanisms through which citizens can exercise that right — ward committee meetings, public hearings on budgets, comment periods on planning applications, environmental impact assessments, petitions to parliament.
+Most African constitutions guarantee the right to participate in governance. Most countries have legislation that creates specific mechanisms through which citizens can exercise that right — protection orders, labour dispute forums, housing courts, public hearings on budgets, complaints to constitutional commissions.
 
 This dataset indexes those rights and mechanisms in a consistent, machine-readable structure across African countries. It answers the questions:
 
-- What does this country's constitution say about participation?
+- What does this country's constitution say about a given right?
 - Which Acts of Parliament operationalise that right?
-- What specific processes can a citizen use to participate in decisions?
-- Who do they contact if those processes are denied?
-- What have courts or civic movements shown about how these rights work in practice?
+- What specific process can a citizen use to enforce it?
+- Who do they contact for free help?
+- What happens if the primary mechanism fails?
 
 This is not a dataset about whether participation is working well in practice. It documents the formal legal framework — what citizens are entitled to, and what processes exist in law.
 
@@ -26,172 +26,169 @@ This is not a dataset about whether participation is working well in practice. I
 
 Constitutional text is increasingly available through tools like [Constitute Project](https://constituteproject.org). Case law is available through [AfricanLII](https://africanlii.org). But the layer between them — the enabling legislation, the specific mechanisms, the procedural requirements — is scattered across government gazettes, municipal websites, and legal databases that are rarely machine-readable or continent-wide.
 
-Civic tech developers building for African contexts need to answer questions like "what is a ward committee and how does it work in Nigeria?" or "what is the statutory notice period for environmental impact assessment public participation in Kenya?" Currently there is no structured API for this.
+Civic tech developers building for African contexts need to answer questions like "how does a farmworker in South Africa challenge an eviction?" or "where does a citizen report a constitutional rights violation?" Currently there is no structured API for this.
+
+---
+
+## Current coverage
+
+| Country | Version | Mechanisms | Status |
+|---|---|---|---|
+| South Africa | v3 | 75 | Draft — under review |
+
+More countries in development. See `CONTRIBUTING.md` to add your country.
 
 ---
 
 ## Data structure
 
-Each country is a single JSON file in `/data/`. The schema is defined in `/data/_schema.json`.
+Each country is a single JSON file in `/data/`. The schema is defined in `/data/_schema_v2.json`.
 
 Every country record contains:
 
 | Field | Description |
 |---|---|
-| `constitution` | Constitutional mandate, relevant sections, justiciability |
-| `enabling_legislation` | Acts that operationalise participation rights, with section references and source URLs |
-| `participation_mechanisms` | Specific formal mechanisms citizens can use, with legal basis, access route, notice periods, and citizen rights |
-| `oversight_bodies` | Institutions citizens can approach if rights are violated |
-| `research_cases` | Court cases and civic innovation cases showing rights in practice |
+| `country` | Country name |
+| `iso_code` | ISO 3166-1 alpha-2 |
+| `constitutional_framework` | Summary of rights framework |
+| `mechanisms` | Array of enforcement mechanisms (see below) |
+| `citizen_situations` | Plain-language situations linking citizens to mechanisms |
 
-### Data quality ratings
+### Mechanism object
 
-Each record carries a `data_quality` field:
+Each mechanism covers one constitutional right or enforcement process:
 
-- **`verified`** — All legislation confirmed against primary sources (AfricanLII, official government text). Mechanism details cross-checked against government publications.
-- **`partial`** — Core constitutional mandate verified. Some enabling legislation or mechanism details not yet confirmed against primary sources.
-- **`draft`** — Initial entry based on secondary sources. Needs primary source verification before use.
+| Field | Description |
+|---|---|
+| `id` | Unique mechanism ID (e.g. `za-s26-pie-act-eviction-defence`) |
+| `title` | Human-readable name |
+| `constitutional_section` | Relevant constitutional section |
+| `plain_language_right` | One-sentence plain language statement of the right |
+| `plain_summary` | Plain-language summary of the mechanism |
+| `urgency` | `IMMEDIATE` / `DAYS` / `WEEKS` / `ONGOING` |
+| `mechanism_type` | Controlled vocabulary (see schema) |
+| `access_steps` | Ordered steps to access the mechanism |
+| `help_sources` | Organisations that can help, with phone numbers and URLs |
+| `legal_basis` | Constitutional sections and Acts that ground this mechanism |
+| `failure_modes` | What to do if the mechanism is denied or fails |
+| `access` | Object: `requires_lawyer`, `free_help_possible`, `cost_level` |
+
+### Urgency levels
+
+| Level | Meaning |
+|---|---|
+| `IMMEDIATE` | Act today — rights may be permanently lost if you wait |
+| `DAYS` | Act within a few days |
+| `WEEKS` | Time-sensitive but not a same-day emergency |
+| `ONGOING` | No hard deadline |
 
 ---
 
-## Available countries
+## Live API
 
-| Country | Code | Quality | Last updated |
-|---|---|---|---|
-| South Africa | ZA | verified | 2026-05-16 |
+Base URL: `https://africa-ppri.pulsivahub.workers.dev`
 
-*More countries are being added. See [CONTRIBUTING.md](CONTRIBUTING.md) to add yours.*
+| Endpoint | Description |
+|---|---|
+| `GET /` | API info, version, country list |
+| `GET /v1/countries` | All supported countries |
+| `GET /v1/ppri/{code}` | Full country record |
+| `GET /v1/ppri/{code}/mechanisms` | All mechanisms (summary) |
+| `GET /v1/ppri/{code}/mechanisms/{id}` | Single mechanism (full detail) |
+| `GET /v1/ppri/{code}/urgent` | IMMEDIATE mechanisms only |
+| `GET /v1/ppri/{code}/situations` | Citizen situations |
+| `GET /v1/ppri/{code}/chapters/{n}` | Mechanisms by constitutional chapter |
 
----
+### Example requests
 
-## API
+```bash
+# All IMMEDIATE mechanisms for South Africa
+curl https://africa-ppri.pulsivahub.workers.dev/v1/ppri/za/urgent
 
-The dataset is served as a REST API via Cloudflare Workers.
+# Protection order (domestic violence)
+curl https://africa-ppri.pulsivahub.workers.dev/v1/ppri/za/mechanisms/za-s12-protection-order
 
-**Base URL:** `https://ppri.pulsivahub.workers.dev`
-
-### Endpoints
-
-#### `GET /`
-API info and available countries.
-
-#### `GET /v1/countries`
-List all available country codes and names.
-
-```json
-{
-  "count": 1,
-  "countries": [
-    { "code": "za", "name": "South Africa", "url": "/v1/ppri/za" }
-  ]
-}
+# All Bill of Rights mechanisms
+curl https://africa-ppri.pulsivahub.workers.dev/v1/ppri/za/chapters/2
 ```
 
-#### `GET /v1/ppri/{code}`
-Full record for a country.
-
-```
-GET /v1/ppri/za
-```
-
-#### `GET /v1/ppri/{code}/mechanisms`
-Participation mechanisms only — the most commonly needed endpoint.
-
-```
-GET /v1/ppri/za/mechanisms
-```
+### Response format
 
 ```json
 {
   "country": "South Africa",
-  "country_code": "ZA",
-  "count": 11,
-  "mechanisms": [
-    {
-      "id": "za-ward-committee",
-      "name": "Ward Committee",
-      "type": "advisory_body",
-      "level": "local",
-      "legal_basis": "Municipal Structures Act 117 of 1998, ss 73-79",
-      "mandatory": true,
-      ...
-    }
-  ]
-}
-```
-
-#### `GET /v1/ppri/{code}/legislation`
-Enabling legislation and constitutional mandate only.
-
-#### `GET /v1/ppri/{code}/oversight`
-Oversight bodies only.
-
-### Response format
-
-All responses are JSON. CORS is open (`*`) — this is intentional. The data is public and reuse is encouraged without barriers.
-
-Responses are cached at the Cloudflare edge for one hour. The underlying data changes infrequently.
-
-### Error responses
-
-```json
-{
-  "error": "No record found for country code 'XX'. See /v1/countries for available countries.",
-  "status": 404
+  "iso_code": "za",
+  "total_mechanisms": 75,
+  "mechanisms": [ ... ]
 }
 ```
 
 ---
 
-## Using the data directly
+## South Africa — v3
 
-If you prefer to use the JSON files directly rather than the API:
+**75 mechanisms across all 14 constitutional chapters.**
 
-```
-https://raw.githubusercontent.com/pulsivahub/africa-ppri/main/data/south-africa.json
+Covering: Bill of Rights (ss7–39), Parliament (Ch4), Provincial government (Ch6), Local government (Ch7), Courts (Ch8), Institutions supporting democracy (Ch9 — Public Protector, SAHRC, AGSA, IEC, ICASA, PSC), Traditional leaders, Co-operative government, Finance.
+
+Key mechanisms include:
+
+- **IMMEDIATE:** Protection orders, urgent interdicts, child abuse reports, Legal Aid at arrest, bail applications, human trafficking
+- **Labour:** CCMA, Labour Court, BCEA enforcement
+- **Housing:** PIE Act eviction defence, NHBRC complaints, ESTA farm worker protection
+- **Land:** Land Claims Court, IPILRA traditional land rights
+- **Environment:** NEMA EIA challenge, pollution interdicts
+- **Accountability:** Public Protector complaints, SAHRC submissions, Auditor-General, JSC complaints
+- **Democratic participation:** Ward committee elections, public hearings, budget participation, procurement challenges
+
+---
+
+## Deployment
+
+The API runs as a Cloudflare Worker with all data embedded in the Worker script.
+
+```bash
+# Clone the repo
+git clone https://github.com/pulsivahub/africa-ppri.git
+cd africa-ppri
+
+# Install wrangler
+npm install -g wrangler
+
+# Deploy (requires Cloudflare login)
+wrangler login
+wrangler deploy
 ```
 
-All files follow the schema defined in:
-```
-https://raw.githubusercontent.com/pulsivahub/africa-ppri/main/data/_schema.json
-```
+### Adding or updating data
+
+1. Edit the source Excel workbook (`ppri_{country}.xlsx` — not in this repo, maintained separately)
+2. Run `scripts/export_to_json.py` to export to JSON
+3. Replace the JSON in `/data/`
+4. Run `wrangler deploy` to rebuild and redeploy the Worker
+
+---
+
+## Roadmap
+
+- [ ] Review all 75 South Africa mechanisms (change `review_status` from `draft` to `reviewed`)
+- [ ] Populate `citizen_situations` for South Africa
+- [ ] Add second country (Nigeria or Kenya)
+- [ ] Add `GET /v1/ppri/{code}/situations/{id}` endpoint
+- [ ] Multilingual mechanism summaries (French, Swahili)
 
 ---
 
 ## Licence
 
-**CC BY 4.0** — Free to use, share, and adapt with attribution.
+Data: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
 
-### How to cite
+Code: [MIT](https://opensource.org/licenses/MIT)
 
-> Mshelia, S. (2026). *African Public Participation Rights Index* [Dataset]. PulsivaHub. https://github.com/pulsivahub/africa-ppri
-
-For a specific country record, add the country and last_updated date:
-
-> Mshelia, S. (2026). *African Public Participation Rights Index: South Africa* [Dataset, verified 2026-05-16]. PulsivaHub. https://github.com/pulsivahub/africa-ppri
+Attribution: **PulsivaHub Africa PPRI** (pulsivahub.org)
 
 ---
 
-## Contributing
+## About
 
-Community contributions are welcome and essential for scaling this dataset across 54 African countries.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to:
-- Add a new country record
-- Correct or update an existing record
-- Report an error in a record
-- Contribute a research case
-
-See [docs/methodology.md](docs/methodology.md) for verification standards and how data quality ratings are assigned.
-
----
-
-## Related projects
-
-This dataset is designed to work alongside:
-
-- [Constitute Project](https://constituteproject.org) — constitutional text for 200+ countries
-- [AfricanLII](https://africanlii.org) — African case law and legislation
-- [Participedia](https://participedia.net) — participatory governance cases globally
-- [PulsivaHub](https://pulsivahub.org) — African civic AI companion that uses this data
-
+Africa PPRI is a research output of [PulsivaHub](https://pulsivahub.org), a civic technology platform for African citizens. It is developed in connection with doctoral research at the African Centre for Cities, University of Cape Town, on grassroots democratic innovation.

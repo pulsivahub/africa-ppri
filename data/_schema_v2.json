@@ -1,0 +1,542 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://africa-ppri.org/schema/v2",
+  "title": "African Public Participation Rights Index — Country Record",
+  "version": "2.0.0",
+  "last_updated": "2026-05-17",
+
+  "design_principles": {
+    "rights_first": "The constitutional right is the anchor. A citizen knows their problem — eviction, unfair dismissal, grant refusal — not which section applies. The schema maps from problem to right to channel to escalation.",
+    "escalation_as_default": "Every channel has a when_this_fails field. The schema encodes the assumption that institutions fail, are captured, or are deliberately obstructed. Escalation is not an exception — it is a design condition.",
+    "plain_language_required": "Every access route, every entitlement, every escalation step must be written in language accessible to a person who has not studied law. Legal text goes in constitutional_guarantee. Everything else is plain language.",
+    "civil_society_is_infrastructure": "Non-state organisations that help citizens exercise rights are first-class entries, not footnotes. Legal Aid SA, SERI, LRC, paralegal networks fill gaps when state channels fail and must be systematically documented.",
+    "cost_and_access_are_political": "Whether a channel costs money, requires a lawyer, or is only available in one language determines who can use it. These are not administrative details — they are the architecture of access."
+  },
+
+  "top_level_structure": {
+    "metadata": "Country identification, version, data quality, and constitution reference",
+    "rights": "Array of constitutional rights — the primary structure. Each right contains its channels and escalation pathways.",
+    "channels": "Lookup table of enforcement and access channels referenced by rights. Defined once, reusable across multiple rights.",
+    "civil_society_organisations": "Non-state organisations that help citizens exercise rights — legal aid, advocacy, paralegal, community legal clinics.",
+    "oversight_bodies": "Constitutional and statutory oversight institutions citizens can approach when rights are violated.",
+    "enabling_legislation": "Acts that operationalise constitutional rights — referenced by channels and rights.",
+    "research_cases": "Court cases and civic innovation cases that illustrate rights in practice."
+  },
+
+  "field_definitions": {
+
+    "metadata": {
+      "country": { "type": "string", "required": true, "example": "South Africa" },
+      "country_code": { "type": "string", "required": true, "example": "ZA", "note": "ISO 3166-1 alpha-2" },
+      "version": { "type": "string", "required": true, "example": "3.0" },
+      "last_updated": { "type": "string", "required": true, "example": "2026-05-17", "format": "ISO 8601 date" },
+      "data_quality": {
+        "type": "string",
+        "required": true,
+        "allowed_values": {
+          "verified": "All rights, channels, and escalation pathways confirmed against primary sources. Civil society organisations verified as active.",
+          "partial": "Core rights and primary channels documented. Some escalation pathways, civil society entries, or enabling legislation not yet fully verified.",
+          "draft": "Initial entry. Requires primary source verification before use."
+        }
+      },
+      "coverage_note": {
+        "type": "string",
+        "required": true,
+        "description": "Explicit statement of which rights are and are not yet documented. Must be present — the dataset must never imply false completeness.",
+        "example": "This record documents 12 of 27 substantive Bill of Rights sections. Priority additions: s25 (land), s35 (arrested persons), s34 (access to courts), s12 (domestic violence)."
+      },
+      "constitution": {
+        "year": "integer — year constitution came into force",
+        "url": "URL to constitutional text — prefer Constitute Project or AfricanLII",
+        "bill_of_rights_chapter": "Chapter number containing the Bill of Rights",
+        "bill_of_rights_sections": "Section range e.g. '7-39'"
+      }
+    },
+
+    "rights": {
+      "type": "array",
+      "description": "The primary structure. Each entry is a constitutionally guaranteed right with its enforcement channels and escalation pathways.",
+      "required": true,
+      "minimum_entries": 1,
+
+      "item_fields": {
+
+        "id": {
+          "type": "string",
+          "required": true,
+          "format": "{country_code_lowercase}-right-{slug}",
+          "example": "za-right-housing",
+          "description": "Unique identifier for this right within the record."
+        },
+
+        "section": {
+          "type": "string",
+          "required": true,
+          "description": "Constitutional section or article number exactly as it appears in the constitutional text.",
+          "example": "26"
+        },
+
+        "chapter": {
+          "type": "string",
+          "required": false,
+          "description": "Chapter of the constitution where this section appears.",
+          "example": "2"
+        },
+
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "Plain language title for this right — what a citizen would call it, not the legal title. Short enough to scan.",
+          "example": "Right to adequate housing",
+          "note": "Do not just copy the constitutional heading. 'Housing' is more useful than 'Socioeconomic rights — housing'."
+        },
+
+        "constitutional_guarantee": {
+          "type": "string",
+          "required": true,
+          "description": "Accurate plain-language summary of what the constitution actually says. Not verbatim text — paraphrase in accessible language. Include both the right and any state duty.",
+          "example": "Everyone has the right to access adequate housing. The government must take reasonable steps within its available resources to make this right real. No one may be evicted from their home without a court order."
+        },
+
+        "who_it_protects": {
+          "type": "string_or_array",
+          "required": true,
+          "allowed_values": ["everyone", "citizens_only", "workers", "children", "arrested_persons", "tenants", "landowners", "communities", "employees"],
+          "description": "Who holds this right. Use 'everyone' for rights that apply regardless of citizenship. Use specific categories where the constitution limits the right.",
+          "example": "everyone"
+        },
+
+        "plain_language_meaning": {
+          "type": "string",
+          "required": true,
+          "description": "What this right means in everyday life — in the voice of someone explaining it to a friend, not a lawyer explaining it to a client. Maximum 3 sentences.",
+          "example": "You cannot be forced out of your home without a court saying so. If you live somewhere — even informally — you have rights. The government also has a responsibility to work towards making sure people have somewhere to live."
+        },
+
+        "common_violations": {
+          "type": "array",
+          "required": true,
+          "description": "The real-world situations in which this right is typically violated. Written in plain language from the citizen's perspective. This is what connects the abstract right to a situation a citizen recognises.",
+          "example_items": [
+            "Landlord cuts electricity or water to force you to leave without a court order",
+            "Municipality demolishes informal structure without notice or a court order",
+            "Employer dismisses worker without following a fair process",
+            "Government department refuses a grant without giving written reasons"
+          ]
+        },
+
+        "what_you_are_entitled_to": {
+          "type": "array",
+          "required": true,
+          "description": "Specific entitlements this right creates. Plain language. Not legal obligations — what can a citizen actually demand.",
+          "example_items": [
+            "A court order before anyone can evict you from your home",
+            "Meaningful engagement with the municipality before relocation",
+            "Written notice of eviction proceedings at least 14 days in advance",
+            "An opportunity to tell a court why you should not be evicted"
+          ]
+        },
+
+        "primary_channels": {
+          "type": "array_of_channel_ids",
+          "required": true,
+          "description": "IDs of channels in the channels array that are the first port of call for enforcing this right. At least one required. Order matters — list the most accessible (free, no lawyer needed) first.",
+          "example": ["ch-rental-housing-tribunal", "ch-meaningful-engagement"]
+        },
+
+        "escalation": {
+          "type": "array",
+          "required": true,
+          "description": "Ordered escalation pathway for when primary channels fail, are obstructed, or are not appropriate. This is the core civic empowerment innovation — it encodes the reality that channels fail.",
+          "item_fields": {
+            "step": "integer — escalation order starting at 1",
+            "trigger": "Plain language description of when to use this step — 'If the Rental Housing Tribunal ruling is ignored...' not 'In the event of non-compliance...'",
+            "channel_id": "ID of the channel to use at this escalation step",
+            "note": "Any important context about why this step matters or what to expect"
+          },
+          "example": [
+            {
+              "step": 1,
+              "trigger": "If the Rental Housing Tribunal gives a ruling but the landlord ignores it",
+              "channel_id": "ch-magistrates-court",
+              "note": "Tribunal rulings can be made orders of court — ask the court clerk how to do this and then have the sheriff enforce it"
+            },
+            {
+              "step": 2,
+              "trigger": "If you cannot afford a lawyer for court proceedings",
+              "channel_id": "ch-legal-aid-sa",
+              "note": "Apply for legal aid before your court date — Legal Aid SA is free and covers housing eviction matters"
+            },
+            {
+              "step": 3,
+              "trigger": "If the municipality has violated your right to meaningful engagement and ignored court orders",
+              "channel_id": "ch-public-protector",
+              "note": "The Public Protector can investigate maladministration by the municipality and findings are binding"
+            }
+          ]
+        },
+
+        "civil_society_support": {
+          "type": "array_of_org_ids",
+          "required": false,
+          "description": "IDs of civil society organisations in the civil_society_organisations array that assist with this right. These are the non-state channels that fill gaps when state channels fail.",
+          "example": ["org-seri", "org-lrc", "org-legal-aid-sa"]
+        },
+
+        "related_rights": {
+          "type": "array_of_right_ids",
+          "required": false,
+          "description": "IDs of other rights in this record that are commonly engaged alongside this one. A housing violation often also engages dignity (s10) and security of person (s12).",
+          "example": ["za-right-dignity", "za-right-security-person"]
+        },
+
+        "enabled_by": {
+          "type": "array_of_legislation_ids",
+          "required": false,
+          "description": "IDs of enabling legislation entries that operationalise this right."
+        },
+
+        "research_cases": {
+          "type": "array_of_case_ids",
+          "required": false,
+          "description": "IDs of research cases that illustrate this right in practice."
+        }
+      }
+    },
+
+    "channels": {
+      "type": "array",
+      "description": "Lookup table of enforcement and access channels. Defined once here, referenced by ID from rights. A channel may be referenced by multiple rights.",
+      "required": true,
+
+      "item_fields": {
+
+        "id": {
+          "type": "string",
+          "required": true,
+          "format": "ch-{slug}",
+          "example": "ch-ccma",
+          "description": "Unique identifier. Prefix 'ch-' for all channels. No country code prefix — channels are referenced from within a country record."
+        },
+
+        "name": {
+          "type": "string",
+          "required": true,
+          "description": "Full name of the channel.",
+          "example": "Commission for Conciliation, Mediation and Arbitration (CCMA)"
+        },
+
+        "type": {
+          "type": "string",
+          "required": true,
+          "allowed_values": {
+            "complaint": "Formal complaint to an investigatory body that investigates and makes findings — Health Ombud, SAHRC, Public Protector",
+            "appeal": "Administrative appeal against a government decision — SASSA grant appeal, education appeal",
+            "rights_claim": "Formal claim of a constitutional right before a court or specialised tribunal — High Court, Constitutional Court, Equality Court",
+            "dispute_resolution": "Tribunal or arbitration resolving disputes between citizen and state or employer — CCMA, Rental Housing Tribunal",
+            "information_access": "Formal mechanism to access records held by public or private bodies — PAIA request",
+            "participation": "Formal process for participating in a government decision before it is made — IDP consultation, EIA public participation, budget hearing",
+            "advisory_body": "Standing formal body in which citizens have representation — ward committee, school governing body",
+            "petition": "Formal written request submitted to a legislative or executive body",
+            "legal_representation": "Bodies that provide free legal representation or advice — Legal Aid SA, legal clinics"
+          }
+        },
+
+        "level": {
+          "type": "string",
+          "required": true,
+          "allowed_values": ["national", "provincial", "local", "project_specific", "all"]
+        },
+
+        "legal_basis": {
+          "type": "string",
+          "required": true,
+          "description": "Specific Act and section that creates this channel. Format: 'Act Name, Act Number, section N'.",
+          "example": "Rental Housing Act 50 of 1999, ss 7-13"
+        },
+
+        "free_to_use": {
+          "type": "boolean",
+          "required": true,
+          "description": "Is this channel free for the citizen to use? True means no filing fee and no mandatory paid representation."
+        },
+
+        "requires_legal_representation": {
+          "type": "string",
+          "required": true,
+          "allowed_values": {
+            "no": "No legal representation required — citizen can use this channel without a lawyer",
+            "optional": "Legal representation is not required but may help — citizen can choose",
+            "recommended": "Legal representation is not required but is strongly recommended given complexity",
+            "yes": "Legal representation effectively required for meaningful participation"
+          }
+        },
+
+        "how_to_access": {
+          "type": "string",
+          "required": true,
+          "description": "Step-by-step plain language description of how a citizen actually uses this channel. Concrete: what do you do, where do you go, what do you bring, what do you fill in. No legal jargon.",
+          "example": "Go to any Rental Housing Tribunal office in your province — or find the nearest one at the URL below. Ask for a complaint form (it is free). Fill it in describing what has happened. Submit it in person or by email. The Tribunal will contact you with a hearing date."
+        },
+
+        "what_you_can_get": {
+          "type": "array",
+          "required": true,
+          "description": "Specific outcomes this channel can deliver. What can a citizen actually win or receive by using this channel.",
+          "example_items": [
+            "A binding ruling that the landlord must fix the problem",
+            "An order that the landlord return your deposit",
+            "An order stopping an illegal eviction",
+            "Compensation for losses caused by the landlord's conduct"
+          ]
+        },
+
+        "typical_timeframe": {
+          "type": "string",
+          "required": false,
+          "description": "Realistic timeframe for this channel to deliver an outcome — not the legal maximum, the practical experience. Be honest about delays.",
+          "example": "Hearing typically scheduled within 4-8 weeks of filing. Simple matters resolved within 3 months. Complex matters can take 6-12 months."
+        },
+
+        "contact": {
+          "type": "object",
+          "required": false,
+          "fields": {
+            "url": "Primary website or landing page",
+            "phone": "National helpline number if available",
+            "email": "General enquiries email if available",
+            "find_office": "URL to find the nearest office or branch"
+          }
+        },
+
+        "languages_available": {
+          "type": "array",
+          "required": false,
+          "description": "Languages in which the channel is formally available. Language access is a participation barrier and must be documented.",
+          "example": ["en", "af", "zu", "xh", "st"]
+        },
+
+        "documentation_required": {
+          "type": "array",
+          "required": false,
+          "description": "Documents a citizen typically needs to use this channel. ID documents, lease agreements, dismissal letters etc. Practical barrier information.",
+          "example_items": [
+            "South African ID or passport",
+            "Lease agreement if you have one",
+            "Any written notices received from the landlord",
+            "Evidence of payment of rent (bank statements, receipts)"
+          ]
+        },
+
+        "when_this_fails": {
+          "type": "object",
+          "required": true,
+          "description": "The civic empowerment core of the schema. Every channel must document what happens when it fails, is obstructed, or does not deliver.",
+          "fields": {
+            "common_failure_modes": {
+              "type": "array",
+              "description": "Plain language descriptions of the most common ways this channel fails in practice. Honest, not cynical.",
+              "example_items": [
+                "Ruling is given but the other party simply ignores it",
+                "Office is inaccessible in rural areas — nearest tribunal may be hours away",
+                "Backlogs mean waiting time is significantly longer than stated"
+              ]
+            },
+            "what_to_do": {
+              "type": "string",
+              "description": "Plain language advice on what to do when the channel fails.",
+              "example": "If the landlord ignores the Tribunal ruling, you can have it made an order of court. Ask the Tribunal clerk to help you, or contact Legal Aid SA or SERI."
+            },
+            "escalation_channels": {
+              "type": "array_of_channel_ids",
+              "description": "IDs of channels to use when this one fails. Ordered by accessibility."
+            }
+          }
+        }
+      }
+    },
+
+    "civil_society_organisations": {
+      "type": "array",
+      "description": "Non-state organisations that help citizens exercise constitutional rights. These fill gaps when state channels are captured, overwhelmed, or obstructed. They are infrastructure, not optional extras.",
+      "required": false,
+      "note": "A record with data_quality: verified must have at least three civil society entries.",
+
+      "item_fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "format": "org-{slug}",
+          "example": "org-seri"
+        },
+        "name": { "type": "string", "required": true },
+        "short_name": { "type": "string", "required": false },
+        "url": { "type": "string", "required": true },
+        "type": {
+          "type": "string",
+          "required": true,
+          "allowed_values": {
+            "legal_aid": "Provides free legal representation — Legal Aid SA, university clinics",
+            "litigation": "Brings strategic litigation to enforce rights — SERI, LRC, Section27",
+            "paralegal": "Paralegal advice and community legal education — Advice Offices, CLSO",
+            "advocacy": "Policy advocacy and systemic reform — not direct citizen assistance",
+            "research": "Research and documentation — not direct citizen assistance",
+            "community_legal": "Community-based legal education and first-line advice"
+          }
+        },
+        "rights_covered": {
+          "type": "array_of_right_ids",
+          "required": true,
+          "description": "IDs of rights in this record that this organisation assists with."
+        },
+        "who_they_help": {
+          "type": "string",
+          "required": true,
+          "description": "Plain language description of who this organisation helps and under what circumstances.",
+          "example": "People facing eviction from informal settlements or homes, including farm workers under ESTA. Available to people who cannot afford a lawyer."
+        },
+        "what_they_provide": {
+          "type": "array",
+          "required": true,
+          "description": "Specific services — legal representation, paralegal advice, court applications, community education.",
+          "example_items": [
+            "Free legal representation in housing and eviction matters",
+            "Assistance writing letters to municipalities",
+            "Court applications to challenge unlawful evictions"
+          ]
+        },
+        "free_to_use": { "type": "boolean", "required": true },
+        "geographic_scope": {
+          "type": "string",
+          "required": true,
+          "allowed_values": ["national", "regional", "provincial", "local"],
+          "description": "Where this organisation operates."
+        },
+        "contact": {
+          "type": "object",
+          "fields": {
+            "url": "Website",
+            "phone": "Contact number",
+            "email": "Email"
+          }
+        }
+      }
+    },
+
+    "oversight_bodies": {
+      "type": "array",
+      "description": "Constitutional and statutory oversight institutions citizens can approach when rights are violated by the state or when state channels fail.",
+      "required": true,
+
+      "item_fields": {
+        "id": { "type": "string", "required": true, "format": "ob-{slug}" },
+        "name": { "type": "string", "required": true },
+        "short_name": { "type": "string", "required": false },
+        "constitutional_basis": { "type": "string", "required": false, "description": "Constitutional section that establishes this body if applicable." },
+        "url": { "type": "string", "required": true },
+        "role": { "type": "string", "required": true, "description": "Plain language description of what this body does and what a citizen can get from it." },
+        "what_you_can_submit": {
+          "type": "array",
+          "required": false,
+          "description": "Types of complaints or matters this body accepts."
+        },
+        "binding_findings": {
+          "type": "boolean",
+          "required": false,
+          "description": "Are this body's findings, recommendations, or rulings legally binding? Important for escalation planning."
+        },
+        "free_to_use": { "type": "boolean", "required": true }
+      }
+    },
+
+    "enabling_legislation": {
+      "type": "array",
+      "description": "Acts of Parliament that operationalise constitutional rights. Referenced by channels and rights.",
+      "required": true,
+
+      "item_fields": {
+        "id": { "type": "string", "required": true, "format": "leg-{slug}", "example": "leg-rental-housing-act" },
+        "name": { "type": "string", "required": true },
+        "short_name": { "type": "string", "required": false },
+        "number": { "type": "string", "required": true, "example": "50 of 1999" },
+        "url": { "type": "string", "required": true, "description": "Link to Act text — prefer AfricanLII or official government source" },
+        "key_sections": { "type": "array", "description": "Section numbers that create participation or enforcement obligations" },
+        "summary": { "type": "string", "required": true, "description": "Plain language summary of what obligations this Act creates" },
+        "status": { "type": "string", "allowed_values": ["in_force", "amended", "partially_repealed", "repealed"], "default": "in_force" }
+      }
+    },
+
+    "research_cases": {
+      "type": "array",
+      "description": "Court cases and civic innovation cases that show rights working — or failing — in practice.",
+      "required": false,
+
+      "item_fields": {
+        "id": { "type": "string", "required": true, "format": "case-{slug}" },
+        "name": { "type": "string", "required": true },
+        "type": {
+          "type": "string",
+          "allowed_values": ["court_case", "civic_innovation", "policy_change"]
+        },
+        "year": { "type": "integer_or_string" },
+        "court": { "type": "string", "required": false },
+        "citation": { "type": "string", "required": false },
+        "significance": {
+          "type": "string",
+          "required": true,
+          "description": "Plain language explanation of why this case matters for the right it illustrates."
+        },
+        "rights_illustrated": { "type": "array_of_right_ids" },
+        "channels_used": { "type": "array_of_channel_ids" },
+        "outcome": {
+          "type": "string",
+          "required": false,
+          "description": "What happened — for civic innovation cases, did citizens succeed? Was the decision changed?"
+        },
+        "url": { "type": "string" }
+      }
+    }
+  },
+
+  "validation_rules": [
+    "country_code must be a valid ISO 3166-1 alpha-2 code",
+    "data_quality must be one of: verified | partial | draft",
+    "coverage_note must be present and must explicitly state which rights are not yet documented",
+    "Every right.id must be unique within the record",
+    "Every right.id must begin with the country_code in lowercase",
+    "Every channel.id must be unique within the record and begin with 'ch-'",
+    "Every civil_society_organisations.id must begin with 'org-'",
+    "Every oversight_bodies.id must begin with 'ob-'",
+    "Every enabling_legislation.id must begin with 'leg-'",
+    "Every research_cases.id must begin with 'case-'",
+    "All primary_channels values must reference valid channel IDs in the channels array",
+    "All escalation.channel_id values must reference valid channel IDs in the channels array",
+    "All civil_society_support values must reference valid organisation IDs",
+    "Every channel must have a when_this_fails field — no channel is exempt",
+    "when_this_fails.escalation_channels must reference valid channel IDs",
+    "At least one right must be documented",
+    "At least two channels must be documented",
+    "data_quality: verified requires at least 3 civil_society_organisations entries",
+    "Every right must have at least one primary_channel",
+    "Every right must have at least one escalation step"
+  ],
+
+  "versioning": {
+    "schema_version": "2.0.0",
+    "breaking_changes_from_v1": [
+      "Top-level 'participation_mechanisms' array replaced by 'rights' and 'channels' separation",
+      "Channels now have IDs prefixed with 'ch-' instead of country code",
+      "Rights have IDs prefixed with '{cc}-right-' instead of '{cc}-{mechanism-slug}'",
+      "when_this_fails is now required on every channel, not optional",
+      "civil_society_organisations is now a first-class top-level array, not a subset of oversight_bodies",
+      "common_violations and plain_language_meaning are new required fields on rights",
+      "escalation is now a required field on rights, not an optional escalation note on mechanisms"
+    ],
+    "migration_note": "v1 records (south-africa.json, south-africa-v2.json) should be migrated to v2 schema before being published as authoritative. They remain valid as historical working documents."
+  },
+
+  "citing_this_schema": {
+    "format": "Mshelia, S. (2026). African Public Participation Rights Index — Schema v2.0. PulsivaHub. https://github.com/pulsivahub/africa-ppri",
+    "licence": "CC BY 4.0"
+  }
+}
