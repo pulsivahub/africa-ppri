@@ -1,79 +1,50 @@
 ---
-name: Add a new country
-about: Claim a country and describe your sources before starting work
-title: "Add [Country Name] ([ISO Code])"
+name: New Country
+about: Claim a country to add to the dataset
+title: "Add [Country Name]"
 labels: new-country
-assignees: ""
+assignees: ''
 ---
 
-## Country details
+## Country
 
-**Country name (English):**
-**ISO 3166-1 alpha-2 code:**
-**Proposed data quality rating:** `draft` / `partial` / `verified`
-
----
-
-## Constitutional basis
-
-**Constitution year:**
-**Constitution URL (Constitute Project or AfricanLII preferred):**
-**Is public participation explicitly mentioned?** Yes / No / Implied
-**Key section(s):**
+**Country name:**
+**ISO code (2 letters):**
+**Constitutional system:** (e.g. unitary republic, federal, constitutional monarchy)
 
 ---
 
-## Enabling legislation (list what you have found)
+## Is anyone already working on this country?
 
-| Act name | Act number | Source URL |
-|---|---|---|
-| | | |
-| | | |
+I have checked the open issues and confirmed this country is not already claimed.
 
----
-
-## Participation mechanisms (list what you plan to include)
-
-*Just the names at this stage — full details go in the JSON file*
-
-- [ ]
-- [ ]
-- [ ]
+- [ ] Yes, I checked
 
 ---
 
-## Primary sources used
+## Primary sources I plan to use
 
-List every primary source you will use to verify this record. Secondary sources (academic papers, news articles) may be listed separately.
+List the sources you will use to verify constitutional sections and legislation.
 
-**Primary sources (AfricanLII, parliament websites, official gazettes):**
-
-1.
-2.
-3.
-
-**Secondary sources (for context only):**
-
-1.
-2.
+- Constitution: (URL to Constitute Project or AfricanLII)
+- Legislation database: (URL — AfricanLII preferred)
+- Parliament/government site: (URL)
 
 ---
 
-## Your background with this country
+## Scope I am committing to
 
-*Optional — helps us understand the context of your contribution*
+What will you cover in this initial submission? Be realistic — a partial `draft` record is better than an ambitious `reviewed` record that stalls.
 
-Are you a researcher, practitioner, or civic tech developer working in this country? Any relevant expertise in the legal system or participation landscape?
+- [ ] Constitutional framework only
+- [ ] Bill of Rights mechanisms (most important chapter)
+- [ ] Full coverage across all chapters
+- [ ] Other (describe below)
+
+**Expected timeframe:**
 
 ---
 
-## Checklist before submitting PR
+## Notes
 
-- [ ] I have read [CONTRIBUTING.md](../../CONTRIBUTING.md)
-- [ ] I have read [docs/methodology.md](../../docs/methodology.md)
-- [ ] All legislation is verified against a primary source listed above
-- [ ] Section numbers have been checked against the actual Act text
-- [ ] I have set `data_quality` accurately (`draft` if any field is from secondary sources only)
-- [ ] All `_hint` fields have been removed from the JSON file
-- [ ] The mechanism `id` fields follow the format `{cc}-{mechanism-slug}`
-- [ ] At least one `oversight_bodies` entry is included
+Any additional context — language barriers, gaps in primary sources, areas where you need help.
