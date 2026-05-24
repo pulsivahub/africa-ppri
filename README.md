@@ -181,11 +181,13 @@ wrangler deploy
 
 ## Licence
 
-Data: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
+[Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/)
 
-Code: [MIT](https://opensource.org/licenses/MIT)
+Free for non-commercial use — research, civil society, journalism, civic tech. Commercial use requires prior written permission.
 
 Attribution: **PulsivaHub Africa PPRI** (pulsivahub.org)
+
+Commercial licensing enquiries: pulsivahub@gmail.com
 
 ---
 
