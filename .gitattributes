@@ -1,0 +1,4 @@
+# Tell GitHub Linguist what to count
+api/worker.js linguist-language=JavaScript
+data/*.json linguist-detectable=true
+scripts/*.py linguist-detectable=true
