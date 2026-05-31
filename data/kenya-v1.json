@@ -3,7 +3,7 @@
   "country_code": "ke",
   "schema_version": "2.0.0",
   "data_quality": "draft",
-  "last_updated": "2026-05-29",
+  "last_updated": "2026-05-31",
   "coverage_notes": "Kenya v1.0 — 43 mechanisms across 10 constitutional chapters. All mechanisms are review_status: draft. Verify against Constitution of Kenya 2010 (kenyalaw.org) before citing in formal contexts.",
   "not_legal_advice": true,
   "civic_knowledge_notice": "PulsivaHub provides civic knowledge, not legal advice. For advice on your specific situation in Kenya, contact a qualified lawyer or a free service: National Legal Aid Service (0800 720 434), Kituo cha Sheria (020 387 5516), FIDA Kenya (020 2719819), Law Society of Kenya pro bono panel (020 3874197).",
@@ -1577,12 +1577,12 @@
         },
         {
           "organization": "National Land Commission (NLC)",
-          "url": "advisory_body",
-          "phone": "info@nlc.go.ke",
-          "email": null,
-          "service_type": "ngo",
-          "free_to_use": null,
-          "eligibility_notes": true,
+          "url": "https://landcommission.go.ke",
+          "phone": "0111042800",
+          "email": "info@landcommission.go.ke",
+          "service_type": "government",
+          "free_to_use": true,
+          "eligibility_notes": "Land disputes, compulsory acquisition, historical land injustice, community land registration",
           "applicable_when": "always"
         },
         {
@@ -3970,12 +3970,12 @@
       "help_sources": [
         {
           "organization": "National Land Commission (NLC)",
-          "url": "advisory_body",
-          "phone": "info@nlc.go.ke",
-          "email": null,
-          "service_type": "ngo",
-          "free_to_use": null,
-          "eligibility_notes": true,
+          "url": "https://landcommission.go.ke",
+          "phone": "0111042800",
+          "email": "info@landcommission.go.ke",
+          "service_type": "government",
+          "free_to_use": true,
+          "eligibility_notes": "Land disputes, compulsory acquisition, historical land injustice, community land registration",
           "applicable_when": "always"
         },
         {
@@ -4110,12 +4110,12 @@
       "help_sources": [
         {
           "organization": "National Land Commission (NLC)",
-          "url": "advisory_body",
-          "phone": "info@nlc.go.ke",
-          "email": null,
-          "service_type": "ngo",
-          "free_to_use": null,
-          "eligibility_notes": true,
+          "url": "https://landcommission.go.ke",
+          "phone": "0111042800",
+          "email": "info@landcommission.go.ke",
+          "service_type": "government",
+          "free_to_use": true,
+          "eligibility_notes": "Land disputes, compulsory acquisition, historical land injustice, community land registration",
           "applicable_when": "always"
         },
         {
